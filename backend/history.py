@@ -4,7 +4,16 @@ from datetime import datetime
 from pathlib import Path
 import threading
 
-DB_FILE = Path(__file__).parent / "downloads.db"
+VOLUME_DIR = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+DATA_DIR = Path(VOLUME_DIR) if VOLUME_DIR else Path(__file__).parent
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DB_FILE = Path(os.environ.get("DATABASE_PATH", str(DATA_DIR / "downloads.db")))
+DB_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+DEFAULT_DOWNLOAD_DIR = os.environ.get("DOWNLOAD_DIR")
+if not DEFAULT_DOWNLOAD_DIR:
+    DEFAULT_DOWNLOAD_DIR = str(DATA_DIR / "downloads") if VOLUME_DIR else str(Path.home() / "Downloads" / "Multidownloader")
 db_lock = threading.Lock()
 
 def get_db_connection():
@@ -57,7 +66,7 @@ def init_db():
         
         # Set default settings individually if not exists
         defaults = {
-            "download_dir": str(Path.home() / "Downloads" / "Multidownloader"),
+            "download_dir": DEFAULT_DOWNLOAD_DIR,
             "max_concurrent": "3",
             "max_download_speed": "0",
             "password": "nebula123",
