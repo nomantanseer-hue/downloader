@@ -3,6 +3,7 @@ import sys
 import threading
 import asyncio
 import uuid
+import subprocess
 from pathlib import Path
 import yt_dlp
 from history import get_settings, update_download_status, add_download
@@ -26,7 +27,17 @@ def get_ffmpeg_path():
     bin_path = os.path.join(base_path, 'bin')
     ffmpeg_exe = os.path.join(bin_path, 'ffmpeg.exe')
     if os.path.exists(ffmpeg_exe):
-        return bin_path
+        try:
+            result = subprocess.run(
+                [ffmpeg_exe, '-version'],
+                capture_output=True,
+                timeout=5,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0,
+            )
+            if result.returncode == 0:
+                return bin_path
+        except (OSError, subprocess.SubprocessError):
+            pass
     return None
 
 def get_ytdl_options(download_dir, format_selection, progress_hook):
@@ -42,7 +53,6 @@ def get_ytdl_options(download_dir, format_selection, progress_hook):
         'quiet': True,
         'no_warnings': True,
         'nocheckcertificate': True,
-        'cookiesfrombrowser': ('chrome', 'firefox', 'edge', 'opera', 'brave', 'safari'),
         'http_headers': {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             'Referer': 'https://www.google.com/',
@@ -54,17 +64,17 @@ def get_ytdl_options(download_dir, format_selection, progress_hook):
     if ffmpeg_dir:
         opts['ffmpeg_location'] = ffmpeg_dir
     
-    # Configure formats
+    # Prefer separate high-quality streams when FFmpeg can merge them. If it is
+    # unavailable, select a progressive stream containing both video and audio.
     if format_selection == 'best':
-        opts['format'] = 'bestvideo+bestaudio/best'
-    elif format_selection == '1080p':
-        opts['format'] = 'bestvideo[height<=1080]+bestaudio/best'
-    elif format_selection == '720p':
-        opts['format'] = 'bestvideo[height<=720]+bestaudio/best'
-    elif format_selection == '480p':
-        opts['format'] = 'bestvideo[height<=480]+bestaudio/best'
-    elif format_selection == '360p':
-        opts['format'] = 'bestvideo[height<=360]+bestaudio/best'
+        opts['format'] = 'bestvideo+bestaudio/best' if ffmpeg_dir else 'best[vcodec!=none][acodec!=none]/best'
+    elif format_selection in ('1080p', '720p', '480p', '360p'):
+        height = format_selection[:-1]
+        opts['format'] = (
+            f'bestvideo[height<={height}]+bestaudio/best[height<={height}]'
+            if ffmpeg_dir else
+            f'best[height<={height}][vcodec!=none][acodec!=none]/best[vcodec!=none][acodec!=none]'
+        )
     elif format_selection == 'mp3':
         opts['format'] = 'bestaudio/best'
         opts['postprocessors'] = [{
@@ -90,7 +100,6 @@ def extract_video_info(url: str):
         'skip_download': True,
         'quiet': True,
         'no_warnings': True,
-        'cookiesfrombrowser': ('chrome', 'firefox', 'edge', 'opera', 'brave', 'safari'),
         'http_headers': {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             'Referer': 'https://www.google.com/',
@@ -360,7 +369,6 @@ def cancel_download(download_id: str) -> bool:
 
 # --- STUDIO MEDIA PROCESSING SUITE ---
 
-import subprocess
 import urllib.request
 import shutil
 import tempfile
@@ -748,4 +756,3 @@ def start_broll_compilation(title: str, scenes: list, audio_filepath: str, loop)
     )
     t.start()
     return download_id
-
