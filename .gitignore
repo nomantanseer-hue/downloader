@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Runtime data and local credentials
+backend/downloads.db
+backend/*.db-journal
+backend/*.db-shm
+backend/*.db-wal
+downloads/
+
+# Frontend dependencies and builds
+frontend/node_modules/
+frontend/dist/
+
+# Logs and local configuration
+*.log
+*.local
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

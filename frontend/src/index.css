@@ -1,0 +1,145 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  --color-success: #10b981;
+  --color-error: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+  
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body, body.theme-dark {
+  --bg-primary: #000000;
+  --bg-secondary: #0d0d0d;
+  --bg-tertiary: #181818;
+  
+  --glass-bg: rgba(13, 13, 13, 0.85);
+  --glass-bg-hover: rgba(24, 24, 24, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-hover: rgba(255, 255, 255, 0.35);
+  --glass-shadow: rgba(0, 0, 0, 0.8);
+  
+  --accent-cyan: #ffffff;
+  --accent-purple: #888888;
+  --accent-gradient: linear-gradient(135deg, #ffffff 0%, #888888 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #888888 0%, #ffffff 100%);
+  --accent-text: #f5f5f5;
+  --text-muted: #888888;
+  --text-glow: 0 0 12px rgba(255, 255, 255, 0.15);
+  
+  color-scheme: dark;
+}
+
+body.theme-light {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f5f5f5;
+  --bg-tertiary: #eaeaea;
+  
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-bg-hover: rgba(245, 245, 245, 0.98);
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --glass-border-hover: rgba(0, 0, 0, 0.3);
+  --glass-shadow: rgba(0, 0, 0, 0.05);
+  
+  --accent-cyan: #000000;
+  --accent-purple: #666666;
+  --accent-gradient: linear-gradient(135deg, #000000 0%, #666666 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #666666 0%, #000000 100%);
+  --accent-text: #000000;
+  --text-muted: #666666;
+  --text-glow: 0 0 12px rgba(0, 0, 0, 0.08);
+  
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+body {
+  background-color: var(--bg-primary);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.02) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(255, 255, 255, 0.01) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: var(--accent-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.theme-light {
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(0, 0, 0, 0.02) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(0, 0, 0, 0.01) 0px, transparent 50%);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Common Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+  }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes progressFlow {
+  from { background-position: 0% 0%; }
+  to { background-position: 200% 0%; }
+}
+
+.fade-in {
+  animation: fadeInUp var(--transition-normal);
+}
+
+.spin-slow {
+  animation: spinSlow 12s linear infinite;
+}
